@@ -61,7 +61,7 @@ wasm-bindgen = "0.2.128"
 # `Uint8Array`, `Uint8ClampedArray` and `Error` — the three JavaScript types
 # this crate names. `js-sys` is `wasm-bindgen`'s own companion and adds
 # nothing to the tree that `wasm-bindgen` did not already put there.
-js-sys = "0.3.78"
+js-sys = "0.3.105"
 # An encrypting save mints its file key and AES vectors from the operating
 # system. `wasm32-unknown-unknown` has none, so `getrandom` routes to the Web
 # Crypto API instead; the backend cfg that selects it lives in

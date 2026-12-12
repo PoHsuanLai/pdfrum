@@ -169,6 +169,36 @@ jobs:
       - name: Check
         run: cargo +${{ env.MSRV }} check --workspace --lib --locked
 
+  minimal-versions:
+    name: dependency floors
+    # The carets in Cargo.toml are floors a consumer's resolver holds us to:
+    # each crate must build with its direct dependencies at the lowest
+    # version its requirement allows. scripts/minimal-versions.nu says how.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the toolchain
+        run: |
+          nightly=$(sed -n "s/^export const NIGHTLY = '\(.*\)'$/\1/p" scripts/nightly.nu)
+          rustup toolchain install 1.98.1 --profile minimal
+          rustup toolchain install "${nightly:?no NIGHTLY in scripts/nightly.nu}" --profile minimal
+          rustup default 1.98.1
+
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+
+      - name: Install the tools
+        uses: taiki-e/install-action@9983c65e42da123ff25d1f78505eb6de315aa172 # v2
+        with:
+          tool: cargo-hack,cargo-minimal-versions,cargo-binstall
+
+      - name: Install nushell
+        run: cargo binstall --no-confirm --locked nu@0.110.0
+
+      - name: Check
+        run: ./scripts/minimal-versions.nu
+
   # The GPU backend's tests skip cleanly without an adapter, which is the
   # ordinary hosted-runner case and would otherwise be a vacuous green.
   # lavapipe is a software Vulkan ICD; PDFRUM_ALLOW_SOFTWARE_GPU lets the

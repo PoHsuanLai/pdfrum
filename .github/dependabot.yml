@@ -18,6 +18,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # A requirement in Cargo.toml is the oldest version that works, which
+    # the dependency-floors CI job proves; a release inside it moves only
+    # Cargo.lock. The default strategy raised every floor to the release just
+    # out, so a floor came to mean "last built" (2026-12-12).
+    versioning-strategy: increase-if-necessary
     # criterion 0.6+ depends on `alloca`, which has a `cc` build-dependency.
     # The workspace pin stays on 0.5.1 so the pure-Rust gate keeps passing;
     # without this ignore the weekly cargo group proposes 0.8 every time.
@@ -52,6 +57,7 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    versioning-strategy: increase-if-necessary
     groups:
       fuzz:
         patterns: ["*"]
