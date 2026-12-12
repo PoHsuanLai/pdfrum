@@ -24,7 +24,7 @@
 //! `/BlackIs1 true` asks for — which is why `/BlackIs1` is implemented by
 //! inverting, and why the image path must know which way round these bits are.
 
-use hayro_ccitt::{DecodeSettings, Decoder, DecoderContext, EncodingMode};
+use hayro_ccitt::{DecodeSettings, Decoder, EncodingMode};
 use pdfrum_common::{DiagKind, Diagnostics, Limits, Severity};
 use pdfrum_object::{Dict, Resolve, names};
 
@@ -200,9 +200,7 @@ pub fn decode_ccitt(
     let encoding = match params.k.cmp(&0) {
         std::cmp::Ordering::Less => EncodingMode::Group4,
         std::cmp::Ordering::Equal => EncodingMode::Group3_1D,
-        std::cmp::Ordering::Greater => EncodingMode::Group3_2D {
-            k: u32::try_from(params.k).unwrap_or(u32::MAX),
-        },
+        std::cmp::Ordering::Greater => EncodingMode::Group3_2D,
     };
     let settings = DecodeSettings {
         columns: width,
@@ -211,18 +209,19 @@ pub fn decode_ccitt(
         end_of_line: params.end_of_line,
         rows_are_byte_aligned: params.encoded_byte_align,
         encoding,
-        invert_black: false,
+        // Damaged rows are recovered, not refused: see the module docs.
+        strict: false,
+        cancel: None,
     };
 
     // Every bit starts white; a row nothing writes to stays that way.
     let mut sink = RowSink {
         bits: vec![0xff; total],
         row_bytes,
+        width,
         row: 0,
-        column: 0,
     };
-    let mut context = DecoderContext::new(settings);
-    let outcome = hayro_ccitt::decode(input, &mut sink, &mut context);
+    let outcome = hayro_ccitt::decode(input, &mut sink, &settings);
 
     let mut bits = sink.bits;
     if params.black_is_1 {
@@ -247,51 +246,38 @@ pub fn decode_ccitt(
     })
 }
 
-/// Collects the decoder's pixels into a padded bitmap, white being a set bit.
+/// Collects the decoder's rows into a padded bitmap, white being a set bit.
 struct RowSink {
     bits: Vec<u8>,
     row_bytes: usize,
+    width: u32,
     row: u32,
-    column: u32,
-}
-
-impl RowSink {
-    /// Where in `bits` the pixel at the current position lives.
-    fn offset(&self) -> Option<usize> {
-        usize::try_from(self.row)
-            .ok()?
-            .checked_mul(self.row_bytes)?
-            .checked_add(usize::try_from(self.column).ok()? / 8)
-    }
 }
 
 impl Decoder for RowSink {
-    fn push_pixel(&mut self, white: bool) {
-        if let Some(byte) = self.offset().and_then(|at| self.bits.get_mut(at)) {
-            let mask = 0x80u8 >> (self.column % 8);
-            if white {
-                *byte |= mask;
-            } else {
-                *byte &= !mask;
+    /// A row arrives as the positions where its colour changes, starting
+    /// from white, so the spans from each even-numbered change to the next
+    /// are black. The buffer starts all white, so only those are written.
+    fn push_row(&mut self, changes: &[u32]) {
+        let line = usize::try_from(self.row)
+            .ok()
+            .and_then(|row| row.checked_mul(self.row_bytes))
+            .and_then(|at| self.bits.get_mut(at..at.checked_add(self.row_bytes)?));
+        if let Some(line) = line {
+            for span in changes.chunks(2) {
+                let (from, to) = match *span {
+                    [from, to] => (from, to),
+                    [from] => (from, self.width),
+                    _ => continue,
+                };
+                for x in from..to.min(self.width) {
+                    if let Some(byte) = usize::try_from(x / 8).ok().and_then(|i| line.get_mut(i)) {
+                        *byte &= !(0x80u8 >> (x % 8));
+                    }
+                }
             }
         }
-        self.column = self.column.saturating_add(1);
-    }
-
-    fn push_pixel_chunk(&mut self, white: bool, chunk_count: u32) {
-        // Only ever called on a byte boundary, so whole bytes can be written.
-        let fill = if white { 0xff } else { 0x00 };
-        for _ in 0..chunk_count {
-            if let Some(byte) = self.offset().and_then(|at| self.bits.get_mut(at)) {
-                *byte = fill;
-            }
-            self.column = self.column.saturating_add(8);
-        }
-    }
-
-    fn next_line(&mut self) {
         self.row = self.row.saturating_add(1);
-        self.column = 0;
     }
 }
 

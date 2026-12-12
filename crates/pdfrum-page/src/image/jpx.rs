@@ -293,6 +293,7 @@ pub fn decode_jpx(
                 (width != 0 && height != 0).then_some((width, height))
             }
         },
+        cancel: None,
     };
     let image = hayro_jpeg2000::Image::new(data, &settings)
         .map_err(|_| Error::CodecRejected { codec: "JPX" })?;
@@ -328,7 +329,10 @@ pub fn decode_jpx(
     let decoded = image
         .decode(&mut context)
         .map_err(|_| Error::CodecRejected { codec: "JPX" })?;
-    let samples = decoded.data_u8();
+    // With no cancel handle set, `Cancelled` cannot come back.
+    let samples = decoded
+        .data_u8()
+        .map_err(|_| Error::CodecRejected { codec: "JPX" })?;
     let source_channels = usize::from(channels).max(1);
     let out_components = action.components(channels);
 

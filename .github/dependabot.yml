@@ -24,6 +24,23 @@ updates:
     ignore:
       - dependency-name: criterion
         versions: [">=0.6"]
+      # A breaking release of these is a breaking release of pdfrum, taken on
+      # purpose rather than in the weekly group: `anyrender::Scene` is in
+      # pdfrum-anyrender's public API, vello's `wgpu` in pdfrum-raster-vello's
+      # and `usvg`'s tree in the svg-import surface (resvg moves with usvg),
+      # and the versions pdfrum builds are the ones bardo's renderer builds
+      # (anyrender 0.15, vello 0.10, vello_cpu 0.2), so a consumer gets one
+      # copy. Patch releases still come through.
+      - dependency-name: anyrender
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: vello
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: vello_cpu
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: usvg
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: resvg
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       cargo:
         patterns: ["*"]
