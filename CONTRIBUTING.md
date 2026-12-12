@@ -128,9 +128,10 @@ Do not mix the two policies on a new type.
 Internal workspace members depend on each other with a caret on the
 workspace version, so a patch of one crate is usable with siblings still
 on the previous patch. Releases still bump the workspace together.
-`kurbo` and `peniko` are carets because their types are in public
-signatures; every other external crate is an exact pin. `Cargo.lock` is
-what reproduces our own builds. Keep `--locked` in CI.
+External crates are carets too, never exact pins: pdfrum is a library, and
+an exact pin stops a program that depends on it from taking a patch release
+of that crate, or from sharing one with its other dependencies. `Cargo.lock`
+is what reproduces our own builds. Keep `--locked` in CI.
 
 ## Releases
 

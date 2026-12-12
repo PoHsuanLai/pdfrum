@@ -36,9 +36,8 @@ deny = [
 ]
 
 [advisories]
-# Most dependencies are an exact pin, so a yank is not routed around by
-# resolution — it is a decision to make, not a warning to scroll past.
-# `kurbo` and `peniko` are the exception (caret): their types are public.
+# Cargo.lock holds each dependency at one version, so a yank is not routed
+# around by resolution: it is a decision to make, not a warning to scroll past.
 yanked = "deny"
 
 [sources]

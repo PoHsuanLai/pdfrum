@@ -116,103 +116,103 @@ peniko = "0.6.1"
 # Caret, like `peniko`: `anyrender::Scene` is in `pdfrum-anyrender`'s public
 # signature. Only the recording `Scene` is used; no renderer crate.
 anyrender = "0.13"
-vello_cpu = { version = "=0.2.0", default-features = false, features = ["std", "f32_pipeline"] }
-tiny-skia = "=0.12.0"
+vello_cpu = { version = "0.2.0", default-features = false, features = ["std", "f32_pipeline"] }
+tiny-skia = "0.12.0"
 # GPU vello, used only by `pdfrum-raster-vello`. Default features stay on
 # vello's `wgpu`/`wgpu_default` pair is what provides `Renderer`.
 #
 # Pin is 0.10.0 / wgpu 29. Device injection typechecks against the wgpu a
 # `Renderer` was built with, so the backend re-exports vello's own `wgpu`.
-vello = "=0.10.0"
+vello = "0.10.0"
 
 # fonts
-skrifa = "=0.47.0"
-read-fonts = "=0.44.0"
-fontdb = { version = "=0.24.0", default-features = false }
+skrifa = "0.47.0"
+read-fonts = "0.44.0"
+fontdb = { version = "0.24.0", default-features = false }
 # `variable-fonts` (on by default) pulls a second skrifa/write-fonts/kurbo and
 # buys only CFF2 + variation instancing. Off keeps the tree to one skrifa.
-subsetter = { version = "=0.2.6", default-features = false }
+subsetter = { version = "0.2.6", default-features = false }
 
 # codecs & color
 # 0.9, matching `flate2` (which png 0.18 also pulls). png itself still
 # depends on miniz_oxide 0.8 as well; that extra copy is png's, not ours.
-miniz_oxide = "=0.9.1"
+miniz_oxide = "0.9.1"
 # 0.1, not 0.2: gif 0.14 (resvg's `raster-images`) requires weezl 0.1.
 # The TIFF/MSB `Configuration` API LZW uses is in both; staying on 0.1
 # keeps one copy in the lockfile.
-weezl = "=0.2.1"
-zune-jpeg = "=0.5.15"
+weezl = "0.2.1"
+zune-jpeg = "0.5.15"
 # `image` (on by default) is the `image` crate integration plus a second
 # moxcms 0.8. We decode with `Image::new` and convert colour ourselves.
-hayro-jpeg2000 = { version = "=0.4.0", default-features = false, features = ["std", "simd"] }
+hayro-jpeg2000 = { version = "0.4.0", default-features = false, features = ["std", "simd"] }
 # `image` (on by default) is only the `image` crate encoder the crate's
 # example uses. We consume `Image::new_embedded`.
-hayro-jbig2 = { version = "=0.3.0", default-features = false, features = ["std", "simd"] }
-hayro-ccitt = "=0.3.0"
-moxcms = "=0.9.1"
+hayro-jbig2 = { version = "0.3.0", default-features = false, features = ["std", "simd"] }
+hayro-ccitt = "0.3.0"
+moxcms = "0.9.1"
 
 # crypto, text, numeric
-aes = "=0.9.3"
-cbc = "=0.2.1"
-cipher = "=0.5.2"
+aes = "0.9.3"
+cbc = "0.2.1"
+cipher = "0.5.2"
 # OS entropy for file keys and AES vectors. Pure Rust: on each platform a
 # direct syscall (`getrandom(2)`, `arc4random_buf`, `RtlGenRandom`), no C
 # shim and no build script.
-getrandom = "=0.4.3"
-md-5 = "=0.11.0"
-sha1 = "=0.11.0"
-sha2 = "=0.11.0"
-unicode-bidi = "=0.3.18"
+getrandom = "0.4.3"
+md-5 = "0.11.0"
+sha1 = "0.11.0"
+sha2 = "0.11.0"
+unicode-bidi = "0.3.18"
 # RFC 4013 SASLprep needs NFKC for revision-6 password preparation
 # (ISO 32000-2 §7.6.4.3.3). Pure Rust, one transitive dep (`tinyvec`).
-unicode-normalization = "=0.1.25"
-ryu = "=1.0.23"
-smallvec = "=1.16.2"
+unicode-normalization = "0.1.25"
+ryu = "1.0.23"
+smallvec = "1.16.2"
 # Shared byte buffers. Owner and data pointer are decoupled, so a `Vec` can be
 # adopted without copying it — see `pdfrum_object::ByteSpan`. Zero transitive
 # dependencies, MIT, pure Rust.
-bytes = "=1.12.1"
-thiserror = "=2.0.21"
-rayon = "=1.12.0"
-# Wipes file keys on drop. Exact pin like the rest of the closed set; the
-# crate is Apache-2.0/MIT and has no C. Used by `pdfrum-crypt` and
+bytes = "1.12.1"
+thiserror = "2.0.21"
+rayon = "1.12.0"
+# Wipes file keys on drop. The crate is Apache-2.0/MIT and has no C. Used by `pdfrum-crypt` and
 # `pdfrum-edit` only.
-zeroize = { version = "=1.9.0", default-features = false, features = ["alloc"] }
+zeroize = { version = "1.9.0", default-features = false, features = ["alloc"] }
 
 # JavaScript engine. Reachable only through `pdfrum-form`'s default-off
 # `javascript` feature.
 #
 # `default-features = false` is load-bearing: `temporal` pulls an ICU tree
 # for a `Temporal` API no PDF script uses.
-boa_engine = { version = "=0.22.0", default-features = false }
+boa_engine = { version = "0.22.0", default-features = false }
 
 # tools & tests only: never in a library crate.
-anyhow = "=1.0.104"
-serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.151"
-clap = { version = "=4.6.7", features = ["derive", "env"] }
+anyhow = "1.0.104"
+serde = { version = "1.0.229", features = ["derive"] }
+# Not below 1.0.157: RUSTSEC-2026-0649, -0650 and -0659.
+serde_json = "1.0.157"
+clap = { version = "4.6.7", features = ["derive", "env"] }
 # `completions` and `manpage`: clap's own generators.
-clap_complete = "=4.6.11"
-clap_mangen = "=0.3.3"
+clap_complete = "4.6.11"
+clap_mangen = "0.3.3"
 # Terminal: keys, size and screen for the CLI's `view`, and a silent password
 # prompt. Inline pictures (kitty, iTerm2, half-block) are written by hand:
 # `viuer` would have done it, but its half-block path pulls `ansi_colours`,
 # LGPL-3.0, which this tree's licence allowlist refuses.
-crossterm = { version = "=0.29.0", default-features = false, features = ["events", "windows"] }
-rpassword = "=7.5.4"
-png = "=0.18.1"
+crossterm = { version = "0.29.0", default-features = false, features = ["events", "windows"] }
+rpassword = "7.5.4"
+png = "0.18.1"
 # SVG round-trip: `pdfrum-svg`'s SVG rendered by a second engine and scored
 # against the oracle PNG. Dev-dependency of `pdfrum-svg` only.
 #
 # Defaults dropped (`text`, `system-fonts`, `memmap-fonts`) because every
 # glyph is already a filled outline. `raster-images` kept for `<image>`.
-resvg = { version = "=0.48.1", default-features = false, features = ["raster-images"] }
+resvg = { version = "0.48.1", default-features = false, features = ["raster-images"] }
 # SVG ingestion: the resolved tree `Canvas::draw_svg` compiles into page
 # operators. Default-off behind `pdfrum/svg-import`.
 #
 # Defaults dropped so SVG text maps through `pdfrum-font`, not a second font
 # stack. Without `text`, `usvg` drops `<text>` from the tree.
-usvg = { version = "=0.48.1", default-features = false }
+usvg = { version = "0.48.1", default-features = false }
 # Criterion, for the five per-crate bench targets and `pdfrum-bench`. Declared
 # here rather than repeated in six manifests so the pin and its reason live in
 # one place.
@@ -224,7 +224,7 @@ usvg = { version = "=0.48.1", default-features = false }
 # gate. There is no feature flag that avoids it (`alloca` is not optional). 0.5
 # predates that dependency and is pure Rust; nothing in any bench uses an API
 # newer than it. It appears in no library crate's normal dependency tree.
-criterion = { version = "=0.5.1", default-features = false, features = ["cargo_bench_support"] }
+criterion = { version = "0.5.1", default-features = false, features = ["cargo_bench_support"] }
 
 # Tests are optimized: the corpus sweeps and the SVG round trip are tight
 # float loops, and `opt-level = 0` costs them ~22x. The whole run is 302s
