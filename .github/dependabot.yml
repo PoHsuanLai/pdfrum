@@ -1,12 +1,12 @@
 # Dependency alerting.
 #
-# Every dependency in this workspace is pinned to an exact version, which is
-# what makes the tree reproducible and what lets `deny.toml` and the pure-Rust
-# check say something definite. It also means nothing moves on its own: a pin
-# with a published advisory stays pinned until someone changes it. These
-# updates are that someone.
+# Cargo.lock holds every dependency at one version, which is what makes the
+# tree reproducible and what lets `deny.toml` and the pure-Rust check say
+# something definite. It also means nothing moves on its own: a locked version
+# with a published advisory stays until someone updates it. These updates are
+# that someone.
 #
-# Grouped into one pull request per ecosystem per week, because a pin here is
+# Grouped into one pull request per ecosystem per week, because a version here is
 # rarely independent — `wgpu`, `vello` and the raster backends move together,
 # and twenty single-crate pull requests would each fail the gate on their own.
 # Security updates are left ungrouped so they arrive alone and immediately.

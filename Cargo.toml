@@ -67,12 +67,10 @@ pedantic = { level = "warn", priority = -1 }
 module_name_repetitions = "allow"
 must_use_candidate = "allow"
 
-# Every lib dependency is declared here. Exact `=` pins for crates whose
-# types are *not* in a public signature; Cargo.lock is what reproduces our
-# own builds. `kurbo` and `peniko` are carets because their types are in
-# public signatures (re-exported from `pdfrum` and `pdfrum-common`) and an
-# `=` pin there makes any other crate in a downstream graph that wants a
-# newer compatible version unresolvable.
+# Every lib dependency is declared here, as a caret: pdfrum is a library, and
+# an exact `=` pin would stop a program that depends on it from taking a
+# patch release of that crate or sharing one with its other dependencies.
+# Cargo.lock is what reproduces our own builds.
 #
 # Internal members use a caret on the workspace version so a patch of one
 # crate is usable with siblings still on the previous patch. Releases still
@@ -121,7 +119,7 @@ tiny-skia = "0.12.0"
 # GPU vello, used only by `pdfrum-raster-vello`. Default features stay on
 # vello's `wgpu`/`wgpu_default` pair is what provides `Renderer`.
 #
-# Pin is 0.10.0 / wgpu 29. Device injection typechecks against the wgpu a
+# vello 0.10, so wgpu 29. Device injection typechecks against the wgpu a
 # `Renderer` was built with, so the backend re-exports vello's own `wgpu`.
 vello = "0.10.0"
 

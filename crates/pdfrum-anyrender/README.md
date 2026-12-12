@@ -40,7 +40,9 @@ Box shadows are dropped; filters and backdrop filters are ignored;
 compositing operators other than source-over paint as source-over; a sweep
 gradient, and a gradient on a stroke or on text, paints as its stops' average
 colour; gradients pad at their ends whatever extend mode they name, and
-interpolate in sRGB; an image brush draws once, clipped to its shape.
+interpolate in sRGB; an image brush draws once, clipped to its shape; a
+mask layer leaves the content under it unmasked and its own drawing out; a
+pattern paint draws nothing.
 
 ## Test font
 

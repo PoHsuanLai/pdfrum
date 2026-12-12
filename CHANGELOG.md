@@ -5,6 +5,37 @@ first crates.io release.
 
 ## [Unreleased]
 
+### Changed
+
+- `pdfrum-anyrender` takes `anyrender` 0.15. `Page::scene` is anyrender
+  0.15's `Scene` and `RunKey::new` takes its `Glyph`, so a program that
+  writes scenes through `pdfrum::anyrender` or `pdfrum-anyrender` builds them
+  with `anyrender` 0.15 as well. This is why the release is 0.6.0.
+- What `anyrender` 0.15 adds is drawn: a layer's and a clip's own fill rule,
+  where every clip was non-zero; a mask layer keeps the content under it,
+  unmasked, and leaves the mask's own drawing out; a pattern paint draws
+  nothing, like a renderer resource.
+- Every external dependency is a caret requirement instead of an exact
+  `=x.y.z` pin. A program that depends on pdfrum can now take a patch
+  release of any of them, or share one with its other dependencies, where an
+  exact pin made the graph unresolvable. `Cargo.lock` still holds pdfrum's
+  own builds to one version of each.
+
+### Fixed
+
+- `parse_content` no longer loops forever on a content stream that nests
+  arrays past the depth limit: too deep now reads as the end of the object,
+  where the array around it asked for the same element again without reading
+  a token. An inline image's dictionary went through the same reader and
+  hung the same way.
+- `MeshReader::read_patches` no longer emits empty patches until memory runs
+  out when the flag width is zero, which the lattice type's parameters leave
+  unchecked: a patch that reads no bits is the end of the data.
+- The command line is built with `serde_json` 1.0.157, which fixes
+  RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659 (no library
+  crate depends on `serde_json`), and `serde` and `pin-project-lite` move off
+  versions that were yanked.
+
 ## [0.5.3] - 2026-10-16
 
 ### Fixed
