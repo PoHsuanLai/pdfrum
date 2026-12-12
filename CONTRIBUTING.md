@@ -60,7 +60,7 @@ The gate also wants:
 ```bash
 cargo binstall cargo-nextest
 cargo install cargo-public-api --locked
-rustup toolchain install nightly
+rustup toolchain install nightly-2026-09-28 --profile minimal  # scripts/nightly.nu
 ```
 
 Optional — the gate notes and continues if they are missing: `cargo-deny`,

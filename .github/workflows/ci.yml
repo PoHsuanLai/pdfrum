@@ -46,10 +46,12 @@ jobs:
       - name: Install the toolchain
         run: |
           # Channel comes from rust-toolchain.toml. Nightly is only for
-          # cargo-public-api (rustdoc JSON) and the fuzz workspace check.
-          # Pinned to 2026-09-28 so rustdoc JSON type-path changes do not drift the API baseline.
+          # rustdoc JSON (cargo-public-api) and rustdoc coverage, pinned in
+          # scripts/nightly.nu so rustdoc JSON type-path changes do not drift
+          # the API baseline.
+          nightly=$(sed -n "s/^export const NIGHTLY = '\(.*\)'$/\1/p" scripts/nightly.nu)
           rustup toolchain install 1.98.1 --profile minimal --component rustfmt,clippy
-          rustup toolchain install nightly-2026-09-28 --profile minimal
+          rustup toolchain install "${nightly:?no NIGHTLY in scripts/nightly.nu}" --profile minimal
           rustup target add wasm32-unknown-unknown
           rustup default 1.98.1
 

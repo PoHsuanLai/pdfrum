@@ -6,6 +6,13 @@
 def main [] {
     cd ($env.FILE_PWD | path dirname)
 
+    # Scratch beside the build, not in /tmp: doctests link there, and a
+    # parallel build filled a small /tmp until the linker died (SIGBUS,
+    # 2026-12-12). The target directory is already sized for builds.
+    let target = (^cargo metadata --format-version 1 --no-deps | from json | get target_directory)
+    $env.TMPDIR = ($target | path join tmp)
+    mkdir $env.TMPDIR
+
     print "==> cargo fmt --check"
     ^cargo fmt --all -- --check
 

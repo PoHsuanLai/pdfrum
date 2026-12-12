@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
-# rustdoc coverage floor. Nightly-only (`--show-coverage`); skips with a
-# note on stable. Raising a floor is a normal change; lowering one wants a
-# reason in the commit.
+# rustdoc coverage floor. Nightly-only (`--show-coverage`), on the nightly
+# named in scripts/nightly.nu; without it the gate stops. Raising a floor is
+# a normal change; lowering one wants a reason in the commit.
 
 const ITEMS_FLOOR = 100.0
 
@@ -32,24 +32,14 @@ def published []: nothing -> list<string> {
     | sort
 }
 
-def resolve-toolchain []: nothing -> string {
-    let toolchains = (^rustup toolchain list | lines)
-    if ($toolchains | any {|t| $t | str starts-with 'nightly-2026-09-28' }) {
-        'nightly-2026-09-28'
-    } else if ($toolchains | any {|t| $t | str starts-with 'nightly' }) {
-        'nightly'
-    } else {
-        'nightly-2026-09-28'
-    }
-}
+use nightly.nu require-nightly
 
 # rustdoc writes the machine table to `$CARGO_TARGET_DIR/doc/<crate>.json`.
-def coverage [crate: string]: nothing -> record {
+def coverage [crate: string, toolchain: string]: nothing -> record {
     let target = ($env.CARGO_TARGET_DIR? | default 'target')
     let underscored = ($crate | str replace --all '-' '_')
     let report = ([$target doc $"($underscored).json"] | path join)
-    let toolchain = (resolve-toolchain)
-    ^cargo $"+($toolchain)" rustdoc -p $crate -- -Z unstable-options --show-coverage --output-format json out> /dev/null
+    ^cargo $toolchain rustdoc -p $crate -- -Z unstable-options --show-coverage --output-format json out> /dev/null
     let files = (open $report | values)
     let total = ($files | get total | math sum)
     let with_docs = ($files | get with_docs | math sum)
@@ -64,19 +54,13 @@ def coverage [crate: string]: nothing -> record {
 def main [] {
     cd ($env.FILE_PWD | path dirname)
 
-    let toolchains = (^rustup toolchain list | lines)
-    let has_nightly = ($toolchains | any {|t| ($t | str starts-with 'nightly-2026-09-28') or ($t | str starts-with 'nightly') })
-    if not $has_nightly {
-        print --stderr "warning: no nightly toolchain; skipping the rustdoc coverage floor"
-        print --stderr "         install with: rustup toolchain install nightly-2026-09-28"
-        return
-    }
+    let toolchain = (require-nightly 'the rustdoc coverage floor')
 
     mut ok = true
     mut rows = []
 
     for crate in (published) {
-        let measured = (coverage $crate)
+        let measured = (coverage $crate $toolchain)
         let example_floor = ($EXAMPLE_FLOORS | get --optional $crate)
         let items = ($measured.items | math round --precision 1)
         let examples = ($measured.examples | math round --precision 1)

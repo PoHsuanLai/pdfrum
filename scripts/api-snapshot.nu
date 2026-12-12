@@ -7,7 +7,7 @@
 # /scripts/api-snapshot.nu update # regenerate the committed baseline
 # /scripts/api-snapshot.nu list # per-crate item counts
 #
-# Requires `cargo public-api` and nightly
+# Requires `cargo public-api` and the nightly named in scripts/nightly.nu
 # cargo install cargo-public-api --locked
 #
 # C header is scripts/capi-header.nu.
@@ -16,16 +16,7 @@ const BASELINE = 'docs/api-baseline'
 # Omit blanket / auto-trait / derived impls.
 const SIMPLIFY = '-sss'
 
-def resolve-toolchain []: nothing -> string {
-    let toolchains = (^rustup toolchain list | lines)
-    if ($toolchains | any {|t| $t | str starts-with 'nightly-2026-09-28' }) {
-        'nightly-2026-09-28'
-    } else if ($toolchains | any {|t| $t | str starts-with 'nightly' }) {
-        'nightly'
-    } else {
-        'nightly-2026-09-28'
-    }
-}
+use nightly.nu [NIGHTLY require-nightly]
 
 # Published library crates. Skips `publish = false` and crates with no lib.
 def published-libs []: nothing -> list<string> {
@@ -57,9 +48,9 @@ const FEATURED = [
 ]
 
 def surface [crate: string, features: string = '']: nothing -> string {
-    let toolchain = (resolve-toolchain)
+    # `require-tool` has checked it is installed.
     let flags = (if ($features | is-empty) { [] } else { [--features $features] })
-    let r = (^cargo $"+($toolchain)" public-api $SIMPLIFY -p $crate ...$flags | complete)
+    let r = (^cargo $"+($NIGHTLY)" public-api $SIMPLIFY -p $crate ...$flags | complete)
     if $r.exit_code != 0 {
         print --stderr $"error: `cargo public-api -p ($crate)` failed:"
         $r.stderr | lines | each {|l| print --stderr $"  ($l)" } | ignore
@@ -80,14 +71,7 @@ def require-tool []: nothing -> nothing {
         print --stderr "       or to any crate's Cargo.toml."
         exit 1
     }
-    let toolchains = (^rustup toolchain list | lines)
-    let has_nightly = ($toolchains | any {|t| ($t | str starts-with 'nightly-2026-09-28') or ($t | str starts-with 'nightly') })
-    if not $has_nightly {
-        print --stderr "error: the nightly-2026-09-28 toolchain is not installed, and rustdoc"
-        print --stderr "       JSON — which cargo-public-api reads — is nightly-only."
-        print --stderr "       install with: rustup toolchain install nightly-2026-09-28"
-        exit 1
-    }
+    require-nightly 'the public-API snapshot (rustdoc JSON)' | ignore
 }
 
 # Regenerate every committed snapshot.
