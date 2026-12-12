@@ -14,7 +14,7 @@ pdfrum is an independent project, not affiliated with Google's PDFium,
 which it uses as a read-only conformance oracle.
 
 ```toml
-pdfrum = "0.5"
+pdfrum = "0.6"
 ```
 
 ```rust
@@ -138,7 +138,7 @@ are on by default.
 its backend.
 
 ```toml
-pdfrum = { version = "0.5", default-features = false, features = ["tiny-skia", "codecs-all"] }
+pdfrum = { version = "0.6", default-features = false, features = ["tiny-skia", "codecs-all"] }
 ```
 
 ## Alternatives

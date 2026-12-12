@@ -5,6 +5,8 @@ first crates.io release.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-12
+
 ### Changed
 
 - `pdfrum-anyrender` takes `anyrender` 0.15. `Page::scene` is anyrender
@@ -715,7 +717,8 @@ compile untouched.
 - Weakest rendering: vertical text, uncoloured tiling patterns, and image
   transformers.
 
-[unreleased]: https://github.com/PoHsuanLai/pdfrum/compare/v0.5.3...HEAD
+[unreleased]: https://github.com/PoHsuanLai/pdfrum/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/PoHsuanLai/pdfrum/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/PoHsuanLai/pdfrum/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/PoHsuanLai/pdfrum/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/PoHsuanLai/pdfrum/compare/v0.5.0...v0.5.1

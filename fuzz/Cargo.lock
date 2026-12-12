@@ -340,7 +340,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "pdfrum-cmap"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "pdfrum-common",
  "pdfrum-object",
@@ -349,14 +349,14 @@ dependencies = [
 
 [[package]]
 name = "pdfrum-common"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "kurbo",
 ]
 
 [[package]]
 name = "pdfrum-crypt"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "aes",
  "cbc",
@@ -373,7 +373,7 @@ dependencies = [
 
 [[package]]
 name = "pdfrum-doc"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "kurbo",
  "pdfrum-common",
@@ -388,7 +388,7 @@ dependencies = [
 
 [[package]]
 name = "pdfrum-edit"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "getrandom",
  "kurbo",
@@ -410,7 +410,7 @@ dependencies = [
 
 [[package]]
 name = "pdfrum-filters"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "hayro-ccitt",
  "miniz_oxide",
@@ -422,7 +422,7 @@ dependencies = [
 
 [[package]]
 name = "pdfrum-font"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "pdfrum-cmap",
  "pdfrum-common",
@@ -454,7 +454,7 @@ dependencies = [
 
 [[package]]
 name = "pdfrum-object"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "bytes",
  "pdfrum-common",
@@ -464,7 +464,7 @@ dependencies = [
 
 [[package]]
 name = "pdfrum-page"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "hayro-jbig2",
  "hayro-jpeg2000",
@@ -481,7 +481,7 @@ dependencies = [
 
 [[package]]
 name = "pdfrum-parser"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "pdfrum-common",
  "pdfrum-crypt",
@@ -492,7 +492,7 @@ dependencies = [
 
 [[package]]
 name = "pdfrum-text"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "kurbo",
  "pdfrum-common",
@@ -505,7 +505,7 @@ dependencies = [
 
 [[package]]
 name = "pdfrum-type1"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "pdfrum-common",
  "read-fonts",
