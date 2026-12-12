@@ -113,15 +113,15 @@ kurbo = "0.13.1"
 peniko = "0.6.1"
 # Caret, like `peniko`: `anyrender::Scene` is in `pdfrum-anyrender`'s public
 # signature. Only the recording `Scene` is used; no renderer crate.
-anyrender = "0.15"
-vello_cpu = { version = "0.2.0", default-features = false, features = ["std", "f32_pipeline"] }
+anyrender = "0.16"
+vello_cpu = { version = "0.3.0", default-features = false, features = ["std", "f32_pipeline"] }
 tiny-skia = "0.12.0"
 # GPU vello, used only by `pdfrum-raster-vello`. Default features stay on
 # vello's `wgpu`/`wgpu_default` pair is what provides `Renderer`.
 #
 # vello 0.10, so wgpu 29. Device injection typechecks against the wgpu a
 # `Renderer` was built with, so the backend re-exports vello's own `wgpu`.
-vello = "0.10.0"
+vello = "0.11.0"
 
 # fonts
 skrifa = "0.47.0"
@@ -142,11 +142,11 @@ weezl = "0.2.1"
 zune-jpeg = "0.5.15"
 # `image` (on by default) is the `image` crate integration plus a second
 # moxcms 0.8. We decode with `Image::new` and convert colour ourselves.
-hayro-jpeg2000 = { version = "0.4.0", default-features = false, features = ["std", "simd"] }
+hayro-jpeg2000 = { version = "0.6.0", default-features = false, features = ["std", "simd"] }
 # `image` (on by default) is only the `image` crate encoder the crate's
 # example uses. We consume `Image::new_embedded`.
-hayro-jbig2 = { version = "0.3.0", default-features = false, features = ["std", "simd"] }
-hayro-ccitt = "0.3.0"
+hayro-jbig2 = { version = "0.5.0", default-features = false, features = ["std", "simd"] }
+hayro-ccitt = "0.6.0"
 moxcms = "0.9.1"
 
 # crypto, text, numeric
@@ -204,13 +204,13 @@ png = "0.18.1"
 #
 # Defaults dropped (`text`, `system-fonts`, `memmap-fonts`) because every
 # glyph is already a filled outline. `raster-images` kept for `<image>`.
-resvg = { version = "0.48.1", default-features = false, features = ["raster-images"] }
+resvg = { version = "0.49.0", default-features = false, features = ["raster-images"] }
 # SVG ingestion: the resolved tree `Canvas::draw_svg` compiles into page
 # operators. Default-off behind `pdfrum/svg-import`.
 #
 # Defaults dropped so SVG text maps through `pdfrum-font`, not a second font
 # stack. Without `text`, `usvg` drops `<text>` from the tree.
-usvg = { version = "0.48.1", default-features = false }
+usvg = { version = "0.49.0", default-features = false }
 # Criterion, for the five per-crate bench targets and `pdfrum-bench`. Declared
 # here rather than repeated in six manifests so the pin and its reason live in
 # one place.
