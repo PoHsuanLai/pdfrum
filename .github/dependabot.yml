@@ -35,17 +35,20 @@ updates:
       # and `usvg`'s tree in the svg-import surface (resvg moves with usvg),
       # and the versions pdfrum builds are the ones bardo's renderer builds
       # (anyrender 0.15, vello 0.10, vello_cpu 0.2), so a consumer gets one
-      # copy. Patch releases still come through.
+      # copy. Patch releases still come through. Written as version ranges,
+      # like criterion's: `update-types` did not hold for the grouped update
+      # (#135 proposed all five the day it was added). Raise a range when
+      # pdfrum moves.
       - dependency-name: anyrender
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        versions: [">=0.16"]
       - dependency-name: vello
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        versions: [">=0.11"]
       - dependency-name: vello_cpu
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        versions: [">=0.3"]
       - dependency-name: usvg
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        versions: [">=0.49"]
       - dependency-name: resvg
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        versions: [">=0.49"]
     groups:
       cargo:
         patterns: ["*"]
