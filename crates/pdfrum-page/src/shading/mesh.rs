@@ -461,6 +461,7 @@ impl<'a> MeshReader<'a> {
             if !self.can_read_flag() {
                 return out;
             }
+            let before = self.bits.remaining();
             let flag = self.read_flag();
             // A flagged patch reuses one edge: four points and two colours
             // come from its predecessor.
@@ -512,6 +513,13 @@ impl<'a> MeshReader<'a> {
                 if let Some(slot) = colors.get_mut(i) {
                     *slot = c;
                 }
+            }
+            // A patch that read no bits is the end of the data, not a patch:
+            // a zero-width flag always "fits", so without this a reader whose
+            // `/BitsPerFlag` was never checked (the lattice type's) would
+            // emit empty patches forever.
+            if self.bits.remaining() == before {
+                return out;
             }
             out.push(Patch {
                 points: coords.clone().into(),

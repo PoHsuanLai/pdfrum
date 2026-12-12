@@ -586,6 +586,10 @@ impl<'r, 'a> ObjectReader<'r, 'a> {
     /// with `allow_nested_array = true`, so dictionaries do nest arrays.
     fn read(&mut self, allow_nested_array: bool, in_array: bool, depth: u32) -> Object {
         if depth > MAX_OBJECT_DEPTH {
+            // Too deep reads as the end of the data: the empty word makes
+            // every enclosing array stop, where any other null would keep it
+            // asking this depth again, forever, without a token read.
+            self.last_word = &[];
             return Object::Null;
         }
         let (word, is_number) = self.scan_word();
