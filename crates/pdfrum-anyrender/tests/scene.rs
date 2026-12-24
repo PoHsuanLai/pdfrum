@@ -4,7 +4,7 @@
 // Helpers here are not `#[test]` fns, so clippy.toml's test allowance does not reach them.
 #![allow(clippy::expect_used)]
 
-use anyrender::{AntiAliasing, Glyph, PaintScene, Scene};
+use anyrender::{AntiAliasing, Glyph, GlyphPixelSnap, PaintScene, Scene};
 use pdfrum_anyrender::{GlyphArea, GlyphSource, Page, RunKey, RunText, Sources, write};
 use peniko::kurbo::{Affine, Rect, Size, Vec2};
 use peniko::{Blob, Color, Fill, FontData};
@@ -53,7 +53,7 @@ fn written(run: &[Glyph], sources: &Sources, area: GlyphArea) -> pdfrum_anyrende
     scene.draw_glyphs(
         &FONT,
         20.0,
-        false,
+        GlyphPixelSnap::None,
         &[],
         Vec2::ZERO,
         Fill::NonZero,
